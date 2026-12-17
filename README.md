@@ -4,10 +4,12 @@ Ask a finance question in Telegram, by typing or with a voice note, and get the 
 
 > "How much did Zomato pay us in October, and does it match our sales?"
 >
-> **Zomato paid ₹23,00,066.65 into the bank in October** (38 credits). On the sales side it matches: Zomato's statements report the same net order value as our POS for every week. October Zomato net sales were ₹28,83,611. ₹7,22,523.50 (25.1%) went on commission, GST on commission, ads, penalties and TDS. ⚠️ ₹39,233.87 of payouts for October sales is still missing: Malleshwaram's 28 Sep–4 Oct payout never arrived, and Whitefield and Koramangala were each paid short.
+> **Zomato paid ₹23,00,066.65 into the bank in October** (38 credits). On the sales side it matches: Zomato's statements report the same net order value as our POS for every week. October Zomato net sales were ₹28,83,611. ₹7,22,523.50 (25.1%) went on commission, GST on commission, ads, penalties and TDS. ⚠️ ₹39,233.87 is still owed for October's sales: Malleshwaram's 28 Sep–4 Oct payout never arrived, and Whitefield and Koramangala were each paid short. (The bot's full reply also shows the cash view and sales view separately; this is shortened.)
 > 📎 Bank statement rows 673–679, … · Aggregator payouts (40 rows) · Daily sales, Channel = Zomato, Oct-2026
 
-**Live bot:** `t.me/<your_bot>` (see *Deploy*) · **Demo video:** `<link>`
+**Live bot:** [t.me/Lekka_bot](https://t.me/Lekka_bot) (hosted on Render's free plan, so the first reply after a quiet spell can take up to a minute) · **Demo video:** see the link in my submission email
+
+The AI never does the maths. Python does, and a check throws out any number the AI makes up.
 
 ---
 
@@ -45,7 +47,7 @@ Reply + "where these numbers come from" + 📄 PDF / 📝 Word buttons
 
 ## How the numbers are checked
 
-`pytest` runs 38 checks. The oracle is the workbook itself, never the bot's own output:
+`pytest` runs 39 checks. The oracle is the workbook itself, never the bot's own output:
 
 * **Summary sheet:** net sales by outlet × month and channel × month (39 figures), purchases by location, vendor payables outstanding, catering receivable, aggregator open items and the bank closing balance all match the cached Summary values.
 * **Independent recomputation:** the three sample questions and both bonus questions are recomputed straight from raw rows with `openpyxl`, not through the bot's loader. Zomato's October bank credits = Σ Amount received = the bot's figure. Unpaid vendors and overdue totals are summed bill by bill. The overdue total equals the Vendor payables sheet's overdue buckets, vendor by vendor.
@@ -54,7 +56,7 @@ Reply + "where these numbers come from" + 📄 PDF / 📝 Word buttons
 * **Number guard (runtime):** a reply with any number not found in the tool output is replaced by the tool's text. This is tested with a fake LLM that invents a figure.
 
 ```bash
-python -m pytest -q        # 38 passed
+python -m pytest -q        # 39 passed
 ```
 
 ## Messy data it catches (and says so in answers)
@@ -89,7 +91,7 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # then put your TELEGRAM_BOT_TOKEN and GROQ_API_KEY in .env
-python -m pytest -q           # 38 passed
+python -m pytest -q           # 39 passed
 python ask.py "Which outlet did best last month?"   # terminal chat, no Telegram needed
 python bot.py                 # start the Telegram bot (long polling)
 ```
@@ -101,6 +103,13 @@ The LLM provider is swappable in `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_K
 1. Push the repo to GitHub, then in Render choose **New → Blueprint** and pick the repo (it reads `render.yaml`).
 2. Set `TELEGRAM_BOT_TOKEN`, `GROQ_API_KEY`, and `WEBHOOK_URL` = the service URL Render gives you (e.g. `https://namma-oota-ai-accountant.onrender.com`).
 3. With `WEBHOOK_URL` set, the bot runs in webhook mode on `$PORT`. Free instances sleep when idle, so the first message after a quiet spell takes about 30–50 seconds; Telegram retries delivery, so nothing is lost.
+
+## Choices I made
+
+* **Telegram**, because it has a free bot API, voice notes and file sending, and I could test it on my own phone.
+* **Render free plan**, because it costs nothing. The trade-off is the slow first reply after idle.
+* **Payout answers are sent as the tool wrote them.** The LLM kept mixing "money received in October" with "October's sales followed to cash", so for Swiggy and Zomato I stopped letting it reword the answer.
+* **No phone-call or spoken-reply mode.** The brief lists it as a bonus. I decided it wasn't worth the extra moving parts over getting the numbers right.
 
 ## How AI tools were used
 
@@ -117,6 +126,6 @@ accountant/loader.py   read + clean the workbook, data-quality log, formula re-c
 accountant/tools.py    13 finance tools (all the maths)
 accountant/agent.py    LLM tool-calling, chat memory, number guard, keyword fallback
 accountant/report.py   PDF / Word builder with charts
-tests/                 38 checks against the workbook
+tests/                 39 checks against the workbook
 data/                  the data pack (dummy data)
 ```
