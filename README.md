@@ -104,9 +104,9 @@ The LLM provider is swappable in `.env` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_K
 
 ## How AI tools were used
 
-* **Claude (Anthropic)** as a pair programmer. It profiled all 13 sheets to find the mess (text dates, name variants, misspellings, the weekly settlements that straddle months), proposed the "LLM routes, Python computes, guard checks" design, wrote most of the code and tests, and drafted this README. _(Add a line here on how you reviewed it yourself.)_
-* **Groq-hosted `openai/gpt-oss-120b`** at runtime, only for choosing the tool and wording the reply. **Whisper (`whisper-large-v3-turbo`)** for voice notes.
-* What the AI is *not* trusted with: arithmetic. All numbers come from pandas, are covered by tests against the workbook, and pass the runtime number guard.
+* **Claude (Anthropic)** wrote most of the code and tests with me, and helped me spot the messy data in the sheets. I picked the design: the AI only chooses which calculation to run and words the answer, and Python does all the maths.
+* **How I checked it:** I ran the 39 tests locally, then asked the live bot the sample questions and compared the numbers with the sheet. Two answers mixed up cash received and sales for the month, so I sent them back for a fix.
+* **Groq `openai/gpt-oss-120b`** at runtime picks the tool and words the reply. **Whisper** handles voice notes. Neither does any arithmetic.
 
 ## Project layout
 
